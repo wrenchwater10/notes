@@ -11,9 +11,15 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: "WrenchFont";
+      src: url("./WrenchFont.ttf") format("truetype");
+      font-display: swap;
+    }
+
     * {
       box-sizing: border-box;
-      font-family: "FuwaFude", system-ui, sans-serif;
+      font-family: "WrenchFont", system-ui, sans-serif;
     }
 
     body {
@@ -48,6 +54,7 @@
       border-radius: 6px;
       padding: 9px 12px;
       cursor: pointer;
+      font-family: "FuwaFude", system-ui, sans-serif;
     }
 
     .tab.active {
@@ -100,6 +107,11 @@
       display: flex;
     }
 
+    .section-heading {
+      font-family: "FuwaFude", system-ui, sans-serif;
+      font-size: 22px;
+    }
+
     input, textarea {
       background: #1b1b1b;
       color: #f0f0f0;
@@ -115,7 +127,8 @@
     }
 
     #note-title {
-      font-size: 20px;
+      font-family: "FuwaFude", system-ui, sans-serif;
+      font-size: 22px;
       font-weight: bold;
     }
 
@@ -133,6 +146,7 @@
       padding: 8px 12px;
       cursor: pointer;
       font-size: 14px;
+      font-family: "FuwaFude", system-ui, sans-serif;
     }
 
     button:hover {
@@ -240,7 +254,7 @@
     <!-- Links Section -->
     <div class="section active" id="section-links">
       <div class="btn-row" style="justify-content: space-between; align-items: center;">
-        <span style="font-size: 20px;">Saved Links</span>
+        <span class="section-heading">Saved Links</span>
         <span class="status" id="status-links">Saved locally</span>
       </div>
 
@@ -266,7 +280,7 @@
     <!-- Public Link Share Section -->
     <div class="section" id="section-public">
       <div class="btn-row" style="justify-content: space-between; align-items: center;">
-        <span style="font-size: 20px;">Public Link Share</span>
+        <span class="section-heading">Public Link Share</span>
         <span class="status">Visible to everyone</span>
       </div>
 
