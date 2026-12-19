@@ -3,65 +3,376 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick Notes</title>
+  <title>Links & Notes</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; display: flex; height: 100vh; background: #121212; color: #f0f0f0; }
-    #sidebar { width: 260px; background: #1b1b1b; border-right: 1px solid #333; display: flex; flex-direction: column; padding: 12px; gap: 8px; }
-    #notes-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .note-item { padding: 10px; border-radius: 6px; background: #262626; cursor: pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .note-item.active { background: #3b82f6; color: #fff; }
-    #editor { flex: 1; display: flex; flex-direction: column; padding: 20px; gap: 12px; }
-    input, textarea { background: #1b1b1b; color: #f0f0f0; border: 1px solid #333; border-radius: 6px; padding: 12px; outline: none; }
-    input { font-size: 20px; font-weight: bold; }
-    textarea { flex: 1; resize: none; font-size: 15px; line-height: 1.5; }
-    button { background: #2d2d2d; color: #fff; border: 1px solid #444; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
-    button:hover { background: #3a3a3a; }
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    @font-face {
+      font-family: "FuwaFude";
+      src: url("./FuwaFude.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "FuwaFude", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      height: 100vh;
+      background: #121212;
+      color: #f0f0f0;
+    }
+
+    #sidebar {
+      width: 260px;
+      background: #1b1b1b;
+      border-right: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      background: #222;
+      color: #bbb;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    #notes-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-item {
+      padding: 10px;
+      border-radius: 6px;
+      background: #262626;
+      cursor: pointer;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-item.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section.active {
+      display: flex;
+    }
+
+    input, textarea {
+      background: #1b1b1b;
+      color: #f0f0f0;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 12px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #3b82f6;
+    }
+
+    #note-title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    button {
+      background: #2d2d2d;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #3a3a3a;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* Links section */
+    .link-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-form input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    #links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #1b1b1b;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .link-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .link-title {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-title:hover {
+      text-decoration: underline;
+    }
+
+    .link-url {
+      color: #888;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-msg {
+      color: #777;
+      font-size: 14px;
+      padding: 12px 0;
+    }
   </style>
 </head>
 <body>
   <div id="sidebar">
-    <button onclick="createNote()">+ New Note</button>
-    <div id="notes-list"></div>
+    <div class="tabs">
+      <button class="tab active" id="tab-links" onclick="switchTab('links')">Links</button>
+      <button class="tab" id="tab-notes" onclick="switchTab('notes')">Notes</button>
+    </div>
+
+    <div id="notes-sidebar-controls" style="display: none; flex-direction: column; gap: 8px; flex: 1; min-height: 0;">
+      <button onclick="createNote()">+ New Note</button>
+      <div id="notes-list"></div>
+    </div>
+
+    <div id="links-sidebar-spacer" style="flex: 1;"></div>
+
     <div class="btn-row">
-      <button onclick="exportNotes()" style="flex:1">Export</button>
+      <button onclick="exportData()" style="flex:1">Export</button>
       <button onclick="document.getElementById('import-file').click()" style="flex:1">Import</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importNotes(event)" />
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
     </div>
   </div>
 
-  <div id="editor">
-    <div class="btn-row" style="justify-content: space-between; align-items: center;">
-      <span id="status" style="font-size: 12px; color: #888;">Saved locally</span>
-      <button onclick="deleteNote()" style="color: #ff6b6b;">Delete Note</button>
+  <div id="main">
+    <!-- Links Section -->
+    <div class="section active" id="section-links">
+      <div class="btn-row" style="justify-content: space-between; align-items: center;">
+        <span style="font-size: 20px;">Saved Links</span>
+        <span class="status" id="status-links">Saved locally</span>
+      </div>
+
+      <div class="link-form">
+        <input id="link-title" placeholder="Name (optional)..." onkeydown="if(event.key==='Enter') addLink()" />
+        <input id="link-url" placeholder="https://example.com" onkeydown="if(event.key==='Enter') addLink()" />
+        <button onclick="addLink()">Save Link</button>
+      </div>
+
+      <div id="links-list"></div>
     </div>
-    <input id="note-title" placeholder="Note title..." oninput="updateNote()" />
-    <textarea id="note-body" placeholder="Start typing..." oninput="updateNote()"></textarea>
+
+    <!-- Notes Section -->
+    <div class="section" id="section-notes">
+      <div class="btn-row" style="justify-content: space-between; align-items: center;">
+        <span class="status" id="status-notes">Saved locally</span>
+        <button onclick="deleteNote()" style="color: #ff6b6b;">Delete Note</button>
+      </div>
+      <input id="note-title" placeholder="Note title..." oninput="updateNote()" />
+      <textarea id="note-body" placeholder="Start typing..." oninput="updateNote()"></textarea>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "myNotesApp_v1";
-    let notes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    let activeId = notes[0]?.id || null;
+    const STORAGE_KEY = "myLinksNotesApp_v1";
+    const LEGACY_NOTES_KEY = "myNotesApp_v1";
 
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      document.getElementById("status").textContent = "Saved at " + new Date().toLocaleTimeString();
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) {
+      // Carry over any notes from the previous version if they exist
+      const oldNotes = JSON.parse(localStorage.getItem(LEGACY_NOTES_KEY)) || [];
+      saved = { links: [], notes: oldNotes };
     }
 
-    function render() {
+    let links = saved.links || [];
+    let notes = saved.notes || [];
+    let activeNoteId = notes[0]?.id || null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ links, notes }));
+      const time = "Saved at " + new Date().toLocaleTimeString();
+      document.getElementById("status-links").textContent = time;
+      document.getElementById("status-notes").textContent = time;
+    }
+
+    function switchTab(tab) {
+      const isLinks = tab === "links";
+      document.getElementById("tab-links").classList.toggle("active", isLinks);
+      document.getElementById("tab-notes").classList.toggle("active", !isLinks);
+      document.getElementById("section-links").classList.toggle("active", isLinks);
+      document.getElementById("section-notes").classList.toggle("active", !isLinks);
+      document.getElementById("notes-sidebar-controls").style.display = isLinks ? "none" : "flex";
+      document.getElementById("links-sidebar-spacer").style.display = isLinks ? "block" : "none";
+    }
+
+    /* ---- LINKS ---- */
+    function renderLinks() {
+      const list = document.getElementById("links-list");
+      list.innerHTML = "";
+      if (links.length === 0) {
+        list.innerHTML = '<div class="empty-msg">No links saved yet.</div>';
+        return;
+      }
+
+      links.forEach(link => {
+        const row = document.createElement("div");
+        row.className = "link-row";
+
+        const info = document.createElement("div");
+        info.className = "link-info";
+
+        const a = document.createElement("a");
+        a.className = "link-title";
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = link.title || link.url;
+
+        const urlText = document.createElement("span");
+        urlText.className = "link-url";
+        urlText.textContent = link.url;
+
+        info.appendChild(a);
+        info.appendChild(urlText);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.style.color = "#ff6b6b";
+        delBtn.onclick = () => deleteLink(link.id);
+
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function addLink() {
+      const titleInput = document.getElementById("link-title");
+      const urlInput = document.getElementById("link-url");
+      let url = urlInput.value.trim();
+      const title = titleInput.value.trim();
+
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+
+      links.unshift({ id: Date.now(), title, url });
+      titleInput.value = "";
+      urlInput.value = "";
+      saveData();
+      renderLinks();
+    }
+
+    function deleteLink(id) {
+      links = links.filter(l => l.id !== id);
+      saveData();
+      renderLinks();
+    }
+
+    /* ---- NOTES ---- */
+    function renderNotes() {
       const list = document.getElementById("notes-list");
       list.innerHTML = "";
       notes.forEach(note => {
         const div = document.createElement("div");
-        div.className = "note-item" + (note.id === activeId ? " active" : "");
+        div.className = "note-item" + (note.id === activeNoteId ? " active" : "");
         div.textContent = note.title || "Untitled Note";
-        div.onclick = () => { activeId = note.id; render(); };
+        div.onclick = () => { activeNoteId = note.id; renderNotes(); };
         list.appendChild(div);
       });
 
-      const active = notes.find(n => n.id === activeId);
+      const active = notes.find(n => n.id === activeNoteId);
       document.getElementById("note-title").value = active ? active.title : "";
       document.getElementById("note-body").value = active ? active.body : "";
       document.getElementById("note-title").disabled = !active;
@@ -71,49 +382,56 @@
     function createNote() {
       const newNote = { id: Date.now(), title: "", body: "" };
       notes.unshift(newNote);
-      activeId = newNote.id;
-      saveToStorage();
-      render();
+      activeNoteId = newNote.id;
+      saveData();
+      renderNotes();
       document.getElementById("note-title").focus();
     }
 
     function updateNote() {
-      const active = notes.find(n => n.id === activeId);
+      const active = notes.find(n => n.id === activeNoteId);
       if (!active) return;
       active.title = document.getElementById("note-title").value;
       active.body = document.getElementById("note-body").value;
-      saveToStorage();
-      // Update sidebar title without resetting cursor
+      saveData();
       const activeEl = document.querySelector(".note-item.active");
       if (activeEl) activeEl.textContent = active.title || "Untitled Note";
     }
 
     function deleteNote() {
-      if (!activeId) return;
-      notes = notes.filter(n => n.id !== activeId);
-      activeId = notes[0]?.id || null;
-      saveToStorage();
-      render();
+      if (!activeNoteId) return;
+      notes = notes.filter(n => n.id !== activeNoteId);
+      activeNoteId = notes[0]?.id || null;
+      saveData();
+      renderNotes();
     }
 
-    function exportNotes() {
-      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+    /* ---- BACKUP ---- */
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ links, notes }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "notes-backup.json";
+      a.download = "links-and-notes-backup.json";
       a.click();
     }
 
-    function importNotes(event) {
+    function importData(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          notes = JSON.parse(e.target.result);
-          activeId = notes[0]?.id || null;
-          saveToStorage();
-          render();
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            notes = data;
+          } else {
+            links = data.links || [];
+            notes = data.notes || [];
+          }
+          activeNoteId = notes[0]?.id || null;
+          saveData();
+          renderLinks();
+          renderNotes();
         } catch {
           alert("Invalid backup file.");
         }
@@ -122,7 +440,8 @@
     }
 
     if (notes.length === 0) createNote();
-    else render();
+    renderLinks();
+    renderNotes();
   </script>
 </body>
 </html>
