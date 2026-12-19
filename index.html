@@ -36,17 +36,17 @@
 
     .tabs {
       display: flex;
+      flex-direction: column;
       gap: 6px;
     }
 
     .tab {
-      flex: 1;
-      text-align: center;
+      text-align: left;
       background: #222;
       color: #bbb;
       border: 1px solid #333;
       border-radius: 6px;
-      padding: 8px;
+      padding: 9px 12px;
       cursor: pointer;
     }
 
@@ -162,7 +162,7 @@
       min-width: 180px;
     }
 
-    #links-list {
+    .links-container {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -219,6 +219,7 @@
     <div class="tabs">
       <button class="tab active" id="tab-links" onclick="switchTab('links')">Links</button>
       <button class="tab" id="tab-notes" onclick="switchTab('notes')">Notes</button>
+      <button class="tab" id="tab-public" onclick="switchTab('public')">Public Link Share</button>
     </div>
 
     <div id="notes-sidebar-controls" style="display: none; flex-direction: column; gap: 8px; flex: 1; min-height: 0;">
@@ -226,7 +227,7 @@
       <div id="notes-list"></div>
     </div>
 
-    <div id="links-sidebar-spacer" style="flex: 1;"></div>
+    <div id="sidebar-spacer" style="flex: 1;"></div>
 
     <div class="btn-row">
       <button onclick="exportData()" style="flex:1">Export</button>
@@ -249,7 +250,7 @@
         <button onclick="addLink()">Save Link</button>
       </div>
 
-      <div id="links-list"></div>
+      <div class="links-container" id="links-list"></div>
     </div>
 
     <!-- Notes Section -->
@@ -261,15 +262,32 @@
       <input id="note-title" placeholder="Note title..." oninput="updateNote()" />
       <textarea id="note-body" placeholder="Start typing..." oninput="updateNote()"></textarea>
     </div>
+
+    <!-- Public Link Share Section -->
+    <div class="section" id="section-public">
+      <div class="btn-row" style="justify-content: space-between; align-items: center;">
+        <span style="font-size: 20px;">Public Link Share</span>
+        <span class="status">Visible to everyone</span>
+      </div>
+
+      <div class="links-container" id="public-links-list"></div>
+    </div>
   </div>
 
   <script>
+    // Add or edit links here to share them publicly on GitHub Pages
+    const PUBLIC_LINKS = [
+      {
+        title: "ASUS ROG GM700 Gaming Desktop (Ryzen 7 9800X3D, RTX 5070 Ti, 32GB, 2TB)",
+        url: "https://www.bestbuy.com/product/asus-rog-gm700-gaming-desktop-amd-ryzen-7-9800x3d-2024-32gb-memory-nvidia-geforce-rtx-5070ti-2tb-storage-black/6684156?utm_source=chatgpt.com"
+      }
+    ];
+
     const STORAGE_KEY = "myLinksNotesApp_v1";
     const LEGACY_NOTES_KEY = "myNotesApp_v1";
 
     let saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) {
-      // Carry over any notes from the previous version if they exist
       const oldNotes = JSON.parse(localStorage.getItem(LEGACY_NOTES_KEY)) || [];
       saved = { links: [], notes: oldNotes };
     }
@@ -286,16 +304,44 @@
     }
 
     function switchTab(tab) {
-      const isLinks = tab === "links";
-      document.getElementById("tab-links").classList.toggle("active", isLinks);
-      document.getElementById("tab-notes").classList.toggle("active", !isLinks);
-      document.getElementById("section-links").classList.toggle("active", isLinks);
-      document.getElementById("section-notes").classList.toggle("active", !isLinks);
-      document.getElementById("notes-sidebar-controls").style.display = isLinks ? "none" : "flex";
-      document.getElementById("links-sidebar-spacer").style.display = isLinks ? "block" : "none";
+      ["links", "notes", "public"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("active", name === tab);
+        document.getElementById("section-" + name).classList.toggle("active", name === tab);
+      });
+      document.getElementById("notes-sidebar-controls").style.display = tab === "notes" ? "flex" : "none";
+      document.getElementById("sidebar-spacer").style.display = tab === "notes" ? "none" : "block";
     }
 
-    /* ---- LINKS ---- */
+    /* ---- PUBLIC LINKS ---- */
+    function renderPublicLinks() {
+      const list = document.getElementById("public-links-list");
+      list.innerHTML = "";
+      PUBLIC_LINKS.forEach(link => {
+        const row = document.createElement("div");
+        row.className = "link-row";
+
+        const info = document.createElement("div");
+        info.className = "link-info";
+
+        const a = document.createElement("a");
+        a.className = "link-title";
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = link.title || link.url;
+
+        const urlText = document.createElement("span");
+        urlText.className = "link-url";
+        urlText.textContent = link.url;
+
+        info.appendChild(a);
+        info.appendChild(urlText);
+        row.appendChild(info);
+        list.appendChild(row);
+      });
+    }
+
+    /* ---- PRIVATE LINKS ---- */
     function renderLinks() {
       const list = document.getElementById("links-list");
       list.innerHTML = "";
@@ -440,6 +486,7 @@
     }
 
     if (notes.length === 0) createNote();
+    renderPublicLinks();
     renderLinks();
     renderNotes();
   </script>
